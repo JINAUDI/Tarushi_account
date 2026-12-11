@@ -1,4 +1,4 @@
-() => {
+(() => {
   const root = document.getElementById("tarushi-account");
   if (!root || root.dataset.ready) return;
   root.dataset.ready = "true";
@@ -296,4 +296,4 @@
         ? "Sign-in could not be completed. Please try again."
         : "Local session closed. Shopify sign-out could not be confirmed.";
   } else run(() => show("profile"));
-};
+})();
