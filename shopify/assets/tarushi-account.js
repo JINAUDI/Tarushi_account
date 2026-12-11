@@ -8,6 +8,36 @@
   const account = root.querySelector("[data-private]");
   const tabs = [...root.querySelectorAll("[data-view]")];
   let busy = false;
+  const signIn = login.querySelector("a");
+  const pendingKey = "tarushi-sign-in-start";
+  const heading = root.querySelector("h1");
+  const defaultHeading = heading.textContent;
+  login.querySelector("p").textContent =
+    "Sign in to view your orders and saved addresses.";
+  signIn.textContent = "Continue to sign in";
+
+  // Stop automatic retries when the browser blocks session cookies.
+  function startSignIn() {
+    if (window.self !== window.top || window.Shopify?.designMode) return false;
+    try {
+      const lastAttempt = Number(sessionStorage.getItem(pendingKey));
+      if (Date.now() - lastAttempt < 120000) return false;
+      sessionStorage.setItem(pendingKey, String(Date.now()));
+      location.replace(signIn.href);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  signIn.target = "_top";
+  signIn.addEventListener("click", () => {
+    try {
+      sessionStorage.setItem(pendingKey, String(Date.now()));
+    } catch {
+      // The link also works without browser storage.
+    }
+  });
 
   function add(parent, tag, text, className) {
     const node = document.createElement(tag);
@@ -27,14 +57,20 @@
   async function api(action, variables = {}) {
     const response = await fetch("https://my.tarushi.co.in/account/" + action, {
       method: "POST",
+      signal: window.AbortSignal?.timeout?.(20000),
       credentials: "include",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(variables),
     });
     if (response.status === 401) {
+      const initialVisit = account.hidden && action === "profile";
       panel.replaceChildren();
       account.hidden = true;
+      heading.textContent = "Sign in";
+      if (initialVisit && startSignIn()) {
+        throw new Error("Opening secure sign-in…");
+      }
       login.hidden = false;
       throw new Error("");
     }
@@ -47,7 +83,7 @@
   async function run(task) {
     if (busy) return;
     busy = true;
-    status.textContent = "Please wait…";
+    status.textContent = account.hidden ? "Checking your session…" : "";
     root.querySelectorAll("button").forEach((b) => (b.disabled = true));
     try {
       status.textContent = (await task()) || "";
@@ -56,7 +92,9 @@
         error instanceof TypeError || error instanceof SyntaxError
           ? "Account service unavailable. Reload to check your details."
           : error.message;
-      if (account.hidden) login.hidden = false;
+      if (account.hidden && error.message !== "Opening secure sign-in…") {
+        login.hidden = false;
+      }
       if (status.textContent) status.scrollIntoView({ block: "nearest" });
     } finally {
       busy = false;
@@ -88,12 +126,29 @@
   }
 
   function profile(data) {
+    const fullName = [data.firstName, data.lastName].filter(Boolean).join(" ");
+    add(panel, "h2", fullName || "Your profile");
+    add(panel, "p", data.emailAddress?.emailAddress);
+    button(panel, "Edit details", () => {
+      panel.replaceChildren();
+      status.textContent = "";
+      editProfile(data);
+    });
+  }
+
+  function editProfile(data) {
     add(panel, "h2", "Personal details");
     add(panel, "p", data.emailAddress?.emailAddress);
     const form = saveForm("Profile", "save", "profile", (values) => values);
     field(form, "First name", "first", data.firstName, true);
     field(form, "Last name", "last", data.lastName);
     add(form, "button", "Save changes", "solid");
+    button(form, "Cancel", () => {
+      panel.replaceChildren();
+      status.textContent = "";
+      profile(data);
+    });
+    form.elements.first.focus();
   }
 
   function addressForm(address = {}) {
@@ -245,6 +300,12 @@
 
   async function show(view, after = null) {
     const data = await api(view, { after });
+    heading.textContent = defaultHeading;
+    try {
+      sessionStorage.removeItem(pendingKey);
+    } catch {
+      // Session cookies are managed by the account service.
+    }
     account.hidden = false;
     login.hidden = true;
     tabs.forEach((tab) =>
@@ -280,7 +341,13 @@
       ).dataset.more = "";
   }
 
-  for (const tab of tabs) tab.onclick = () => run(() => show(tab.dataset.view));
+  for (const tab of tabs) {
+    tab.onclick = () => {
+      if (tab.getAttribute("aria-current") !== "page" || panel.querySelector("form")) {
+        run(() => show(tab.dataset.view));
+      }
+    };
+  }
   window.addEventListener("pagehide", () => {
     account.hidden = true;
     panel.replaceChildren();
@@ -290,6 +357,7 @@
   });
   const flag = new URLSearchParams(location.search).get("signin");
   if (flag) {
+    heading.textContent = "Sign in";
     login.hidden = false;
     status.textContent =
       flag === "failed"
