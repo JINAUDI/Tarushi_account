@@ -1,0 +1,130 @@
+#tarushi-account {
+  --olive: #2e311c;
+  width: min(100% - 36px, 680px);
+  margin: clamp(34px, 6vw, 74px) auto 72px;
+  min-height: 54svh;
+  color: var(--olive);
+  font: 400 16px/1.45 var(--font-body--family, "Titillium Web", sans-serif);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#tarushi-account [hidden] {
+  display: none !important;
+}
+#tarushi-account :is(h1, h2) {
+  font: 400 clamp(32px, 5vw, 46px)/1.2
+    var(--font-heading--family, "Gilda Display", serif);
+  color: inherit;
+  letter-spacing: -0.025em;
+  text-transform: none;
+  margin: 0 0 22px;
+}
+#tarushi-account h2 {
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+#tarushi-account nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid #dedfd6;
+  margin-bottom: 28px;
+}
+#tarushi-account button,
+#tarushi-account .solid {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 10px 2px;
+  cursor: pointer;
+  min-height: 44px;
+}
+#tarushi-account nav button {
+  border-bottom: 2px solid transparent;
+}
+#tarushi-account [aria-current="page"] {
+  border-color: var(--olive);
+  font-weight: 600;
+}
+#tarushi-account .solid {
+  display: block;
+  width: 100%;
+  background: var(--olive);
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  font-size: 14px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 14px;
+  margin-top: 18px;
+}
+#tarushi-account .quiet {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-right: 16px;
+}
+#tarushi-account [data-login] {
+  max-width: 390px;
+  margin: auto;
+}
+#tarushi-account section {
+  text-align: left;
+  margin-bottom: 18px;
+}
+#tarushi-account article {
+  padding: 18px 0;
+  border-bottom: 1px solid #dedfd6;
+}
+#tarushi-account p {
+  font: inherit;
+  color: inherit;
+  margin: 6px 0;
+}
+#tarushi-account [role="status"] {
+  margin-top: 15px;
+}
+#tarushi-account label {
+  display: block;
+  font-size: 14px;
+  margin: 12px 0;
+}
+#tarushi-account :is(input:not([type="checkbox"]), select) {
+  display: block;
+  box-sizing: border-box;
+  background: white;
+  width: 100%;
+  height: 46px;
+  margin-top: 5px;
+  padding: 8px 12px;
+  border: 1px solid #c9cbbf;
+  border-radius: 0;
+  font: 400 16px/1.4 var(--font-body--family, sans-serif);
+  color: inherit;
+}
+#tarushi-account input[type="checkbox"] {
+  appearance: auto;
+  margin-right: 8px;
+}
+#tarushi-account summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+#tarushi-account a:not(.solid) {
+  color: inherit;
+  text-decoration: underline;
+}
+#tarushi-account button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+@media (min-width: 700px) {
+  #tarushi-account section form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+  }
+  #tarushi-account section form :is(button, p) {
+    grid-column: 1/-1;
+  }
+}

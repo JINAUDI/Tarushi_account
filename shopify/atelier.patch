@@ -1,0 +1,105 @@
+diff --git a/config/settings_schema.json b/config/settings_schema.json
+index 2e0b261..d5306dd 100644
+--- a/config/settings_schema.json
++++ b/config/settings_schema.json
+@@ -2117,5 +2117,16 @@
+         "default": "equal-width-buttons"
+       }
+     ]
++  },
++  {
++    "name": "Tarushi account",
++    "settings": [
++      {
++        "type": "checkbox",
++        "id": "tarushi_dashboard",
++        "label": "Open custom dashboard from header",
++        "default": false
++      }
++    ]
+   }
+-]
+\ No newline at end of file
++]
+diff --git a/layout/theme.liquid b/layout/theme.liquid
+index 4fd46f6..2eee1a6 100644
+--- a/layout/theme.liquid
++++ b/layout/theme.liquid
+@@ -29,6 +29,9 @@
+     {% endif %}
+ 
+     {{ content_for_header }}
++    {% if request.page_type == 'page' and page.handle == 'my-account' %}
++      <meta name="robots" content="noindex,nofollow">
++    {% endif %}
+   </head>
+ 
+   <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+@@ -142,7 +145,11 @@
+         data-product-transition="{{ settings.transition_to_main_product }}"
+         data-template="{{ template }}"
+       >
+-        {{ content_for_layout }}
++        {% if request.page_type == 'page' and page.handle == 'my-account' %}
++          {% render 'tarushi-account' %}
++        {% else %}
++          {{ content_for_layout }}
++        {% endif %}
+       </main>
+ 
+       <footer>
+diff --git a/sections/header.liquid b/sections/header.liquid
+index 4ecc716..0355179 100644
+--- a/sections/header.liquid
++++ b/sections/header.liquid
+@@ -922,7 +922,7 @@
+         grid-area: leftB;
+       }
+ 
+-      &:not(:has(shopify-account)) .search-action {
++      &:not(:has(shopify-account, .tarushi-link)) .search-action {
+         grid-area: rightA;
+       }
+ 
+@@ -966,7 +966,7 @@
+       grid-area: leftB;
+     }
+ 
+-    &:not(:has(shopify-account)) .search-action {
++    &:not(:has(shopify-account, .tarushi-link)) .search-action {
+       grid-area: rightA;
+     }
+ 
+@@ -1293,7 +1293,7 @@
+     }
+ 
+     #header-component.header .header__row--top > .header__columns header-actions
+-      :is(shopify-account, .account-button):not(shopify-account *) {
++      :is(shopify-account, .account-button, .tarushi-link):not(shopify-account *) {
+       translate: 7px 0;
+     }
+ 
+diff --git a/snippets/header-actions.liquid b/snippets/header-actions.liquid
+index 637bba5..56a58b1 100644
+--- a/snippets/header-actions.liquid
++++ b/snippets/header-actions.liquid
+@@ -85,6 +85,11 @@
+     <div
+       class="account-button header-actions__action{% if display_style == 'text' %} account-button--text{% endif %} color-custom-popover"
+     >
++      {% if settings.tarushi_dashboard and pages['my-account'] != blank %}
++        <a class="tarushi-link" aria-label="My account" href="{{ pages['my-account'].url }}" style="display:grid;place-items:center;width:var(--button-size, 40px);height:var(--button-size, 40px);color:inherit">
++          {{ account_icon }}
++        </a>
++      {% else %}
+       <shopify-account
+         menu="{{ customer_account_menu }}"
+         {% if account_actions_style != blank %}
+@@ -110,6 +115,7 @@
+           </span>
+         {% endif %}
+       </shopify-account>
++      {% endif %}
+     </div>
+   {% endif %}
+ 

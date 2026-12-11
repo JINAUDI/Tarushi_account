@@ -1,0 +1,25 @@
+{{ 'tarushi-account.css' | asset_url | stylesheet_tag }}
+<div id="tarushi-account">
+  <h1>My account</h1>
+  <div data-private hidden>
+    <nav aria-label="Customer account">
+      <button data-view="profile">Profile</button>
+      <button data-view="orders">Orders</button>
+      <button data-view="addresses">Addresses</button>
+    </nav>
+    <section aria-label="Account details"></section>
+    <form method="post" action="https://my.tarushi.co.in/account/logout">
+      <button class="quiet">Sign out</button>
+    </form>
+  </div>
+  <div data-login hidden>
+    <p>Sign in with your email to view orders and manage your details.</p>
+    <a class="solid" href="https://my.tarushi.co.in/account/login">Sign in</a>
+  </div>
+  <p role="status" aria-live="polite">Opening your account…</p>
+  <template>
+    <select name="countryCode" required>{% render 'tarushi-countries' %}</select>
+  </template>
+  <noscript><a href="{{ routes.account_url }}">Open your Shopify account</a></noscript>
+</div>
+<script src="{{ 'tarushi-account.js' | asset_url }}" defer></script>

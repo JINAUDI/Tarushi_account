@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/account/:action", "destination": "/api/account?action=:action" }
+  ]
+}
